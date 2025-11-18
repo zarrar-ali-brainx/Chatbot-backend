@@ -1,7 +1,8 @@
-import { Controller, Post, Get, Delete, Body, Param, UseGuards, Request, ParseIntPipe } from '@nestjs/common';
+import { Controller, Post, Get, Delete, Body, Param, UseGuards, Request, Res, ParseIntPipe } from '@nestjs/common';
 import { ChatService } from './chat.service';
 import { ChatRequestDto } from './dto/chat-request.dto';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
+import type { Response } from 'express';
 
 @Controller('chat')
 @UseGuards(JwtAuthGuard) // All chat endpoints require authentication
@@ -22,10 +23,29 @@ export class ChatController {
   async sendGeneralMessage(
     @Body() chatRequestDto: ChatRequestDto,
     @Request() req,
+    @Res() res: Response,
   ) {
     // Call chatService.sendGeneralMessage() with message and user ID
     const userId = req.user.id;
-    return this.chatService.sendGeneralMessage(chatRequestDto.message, userId, chatRequestDto.sessionId);
+
+    res.setTimeout(30000, () => {
+      res.status(408).json({ message: 'Request timed out'})
+    });
+
+    try {
+      const result = await this.chatService.sendGeneralMessage(
+        chatRequestDto.message,
+        userId,
+        chatRequestDto.sessionId
+      );
+      res.json(result);
+    } catch (error) {
+      if (error instanceof Error && error.name === 'AbortError') {
+        res.status(408).json({ message: 'Request timed out'})
+      } else {
+        res.status(500).json({ message: 'Internal server error'})
+      }
+    }
   }
 
   /**
@@ -43,10 +63,29 @@ export class ChatController {
   async sendRagMessage(
     @Body() chatRequestDto: ChatRequestDto,
     @Request() req,
+    @Res() res: Response,
   ) {
     // Call chatService.sendRagMessage() with message and user ID
     const userId = req.user.id;
-    return this.chatService.sendRagMessage(chatRequestDto.message, userId, chatRequestDto.sessionId);
+
+    res.setTimeout(30000, () => {
+      res.status(408).json({ message: 'Request timed out'})
+    });
+
+    try {
+      const result = await this.chatService.sendRagMessage(
+        chatRequestDto.message,
+        userId,
+        chatRequestDto.sessionId
+      );
+      res.json(result);
+    } catch (error) {
+      if (error instanceof Error && error.name === 'AbortError') {
+        res.status(408).json({ message: 'Request timed out'})
+      } else {
+        res.status(500).json({ message: 'Internal server error'})
+      }
+    }
   }
 
   /**

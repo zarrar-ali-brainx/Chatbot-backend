@@ -45,47 +45,43 @@ export class ChatService {
       session = await this.createSession(userId, 'general', sessionName);
     }
 
-    // TODO: Save user message
+    // Save user message
     const userMessage = this.messageRepository.create({
       content: message,
       role: 'user',
       session_id: session.id,
       user_id: userId,
-    })
-    await this.messageRepository.save(userMessage);
-    // const userMessage = this.messageRepository.create({
-    //   content: message,
-    //   role: 'user',
-    //   session_id: session.id,
-    //   user_id: userId,
-    // });
-    // await this.messageRepository.save(userMessage);
-
-    // TODO: Get response from general chat service
-    const response = await this.generalChatService.getResponse(message);
-    // const response = await this.generalChatService.getResponse(message);
-
-    // TODO: Save AI response
-    const aiMessage = this.messageRepository.create({
-      content: response,
-      role: 'assistant',
-      session_id: session.id,
-      user_id: userId,
     });
-    await this.messageRepository.save(aiMessage);
-    // const aiMessage = this.messageRepository.create({
-    //   content: response,
-    //   role: 'assistant',
-    //   session_id: session.id,
-    //   user_id: userId,
-    // });
-    // await this.messageRepository.save(aiMessage);
+    await this.messageRepository.save(userMessage);
 
-    // TODO: Return response and session ID
-    return {
-      response,
-      sessionId: session.id
-    };
+    // Get response from general chat service with timeout
+    try {
+      const response = await Promise.race([
+        this.generalChatService.getResponse(message),
+        new Promise((_, reject) => 
+          setTimeout(() => reject(new Error('Request timeout')), 30000)
+        )
+      ]);
+      
+      // Save AI response
+      const aiMessage = this.messageRepository.create({
+        content: response as string,
+        role: 'assistant',
+        session_id: session.id,
+        user_id: userId,
+      });
+      await this.messageRepository.save(aiMessage);
+
+      return {
+        response: response as string,
+        sessionId: session.id
+      };
+    } catch (error) {
+      if (error.message === 'Request timeout') {
+        throw new Error('Request timeout');
+      }
+      throw error;
+    }
   }
 
   /**
