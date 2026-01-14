@@ -11,6 +11,9 @@ export default registerAs('app', () => ({
     apiKey: process.env.OPENAI_API_KEY,
     model: process.env.OPENAI_MODEL || 'gpt-4o-mini',
     embeddingModel: process.env.OPENAI_EMBEDDING_MODEL || 'text-embedding-3-small',
+    whisperModel: process.env.OPENAI_WHISPER_MODEL || 'whisper-1',
+    ttsModel: process.env.OPENAI_TTS_MODEL || 'tts-1',
+    ttsVoice: process.env.OPENAI_TTS_VOICE || 'alloy',
   },
   upload: {
     maxFileSize: parseInt(process.env.MAX_FILE_SIZE || '10485760', 10), // 10MB

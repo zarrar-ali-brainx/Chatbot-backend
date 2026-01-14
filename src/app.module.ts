@@ -11,6 +11,7 @@ import { Document } from './entities/document.entity';
 import { DocumentChunk } from './entities/document-chunk.entity';
 import { ChatSession } from './entities/chat-session.entity';
 import { ChatMessage } from './entities/chat-message.entity';
+import { CallSession } from './entities/call-session.entity';
 
 // Import Phase 1 modules
 import { AuthModule } from './modules/auth/auth.module';
@@ -20,6 +21,7 @@ import { DocumentsModule } from './modules/documents/documents.module';
 // Import Phase 2 modules
 import { VectorStoreModule } from './modules/vector-store/vector-store.module';
 import { ChatModule } from './modules/chat/chat.module';
+import { CallModule } from './modules/call/call.module';
 
 @Module({
   imports: [
@@ -39,6 +41,7 @@ import { ChatModule } from './modules/chat/chat.module';
       DocumentChunk,
       ChatSession,
       ChatMessage,
+      CallSession,
     ]),
     ThrottlerModule.forRoot([
       {
@@ -54,6 +57,7 @@ import { ChatModule } from './modules/chat/chat.module';
     // Add Phase 2 modules
     VectorStoreModule,
     ChatModule,
+    CallModule,
   ],
   controllers: [AppController],
   providers: [AppService],

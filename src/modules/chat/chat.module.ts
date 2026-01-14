@@ -25,6 +25,6 @@ import { VectorStoreModule } from '../vector-store/vector-store.module';
     GeneralChatService,
     RagChatService,
   ],
-  exports: [ChatService], // Export ChatService for use in other modules
+  exports: [ChatService, RagChatService], // Export ChatService and RagChatService for use in other modules
 })
 export class ChatModule {}
